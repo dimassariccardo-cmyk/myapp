@@ -83,6 +83,31 @@ Questi valori possono stare su un sito pubblico: identificano il progetto ma non
 1. In Safari premete **Condividi → Aggiungi alla schermata Home**.
 2. Da quel momento l'app si apre dall'icona a tutto schermo, come un'app normale.
 
+## Offerte di Coop ed Esselunga
+
+Ogni mattina GitHub fa girare da solo il programma `offerte/aggiorna_offerte.py`. Il programma:
+
+- legge il volantino Coop.fi di **Firenze Novoli** (PDF) e le offerte online di **Esselunga di via Di Novoli**;
+- salva tutto in `offerte.json`.
+
+L'app usa queste offerte in due modi:
+
+- nella proposta del menù preferisce i piatti con ingredienti in offerta;
+- nella lista della spesa segna i prodotti scontati con 🏷️.
+
+**Prima attivazione** (una volta sola):
+
+1. Carica su GitHub anche la cartella `offerte` e la cartella `.github`.
+2. Nel repository apri la scheda **Actions**. Se GitHub chiede di abilitare i workflow, conferma.
+3. Clicca **Aggiorna offerte** → **Run workflow** → **Run workflow**. Dopo un paio di minuti `offerte.json` si aggiorna. Da quel momento l'aggiornamento è automatico ogni mattina.
+
+**Cambiare negozio:** apri `offerte/aggiorna_offerte.py` su GitHub (icona della matita) e modifica le due righe `COOP_NEGOZIO` ed `ESSELUNGA_NEGOZIO`. In cima al file è spiegato dove trovare i codici.
+
+**Limiti:**
+
+- Le offerte vengono lette dai siti dei due supermercati senza un accordo con loro. Se cambiano il sito, la lettura può smettere di funzionare: nell'app compare "non letto" accanto al negozio.
+- Dal PDF Coop si ricavano bene i nomi e gli sconti, ma non i prezzi, che nel PDF sono impaginati in modo confuso.
+
 ## Domande frequenti
 
 - **E senza rete, al supermercato?** Potete spuntare la lista anche offline. Le modifiche si sincronizzano appena torna la connessione.

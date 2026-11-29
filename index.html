@@ -8,16 +8,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Menù">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f8f3e6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121e18" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fdf8ec">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-512.png">
 <style>
 /* Warm kitchen look: cream paper, forest green, solid rounded cards, rounded display type, emoji for food. */
 :root{
-  --wall:#f8f3e6; --surface:#fffdf8; --surface-2:#efe8d6; --bg:#f6f0e1; --solid:#fffdf8;
-  --ink:#1d2b22; --muted:#6c7768; --line:#e8e0cb; --rim:#ece4cf;
+  --wall:#fdf8ec; --surface:#fffefa; --surface-2:#f2ecdc; --bg:#faf5e8; --solid:#fffefa; color-scheme:light;
+  --ink:#1d2b22; --muted:#6c7768; --line:#ece5d2; --rim:#efe8d6;
   --accent:#1f4d36; --accent-ink:#fffaf0; --accent-soft:#e2ebd2; --lime:#b9d98a;
   --sun:#a85d0c; --sun-soft:#fbeccd; --leaf:#2f6b3c; --leaf-soft:#e2edd5; --dusk:#7a3b58; --dusk-soft:#f3e2ea;
   --danger:#b3261e;
@@ -26,13 +25,7 @@
   --f-body:-apple-system,"SF Pro Text",BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   --r:24px;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --wall:#121e18; --surface:#1a2a22; --surface-2:#26392f; --bg:#1f3128; --solid:#2b4034;
-  --ink:#f3eedf; --muted:#a3b0a1; --line:#2c4136; --rim:#2a3e33;
-  --accent:#b9d98a; --accent-ink:#13201a; --accent-soft:#2a4332; --lime:#b9d98a;
-  --sun:#f2b866; --sun-soft:#3a2f1c; --leaf:#9fd18f; --leaf-soft:#22392a; --dusk:#e5a3c3; --dusk-soft:#3a2632;
-  --danger:#ff8a80; --shadow:0 8px 24px rgba(0,0,0,.3);
-  color-scheme:dark}}
+
 *{box-sizing:border-box}
 html{background:var(--wall)}
 body{margin:0;background:var(--wall);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.4;letter-spacing:-.005em;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -165,7 +158,7 @@ h3{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ac
 .ptext{font-variant-numeric:tabular-nums;font-weight:800;font-family:var(--f-display);font-size:1.1rem}
 .pbtns{display:flex;gap:6px;flex-wrap:wrap}
 .progress .btn.ghost{background:rgba(255,255,255,.14);color:var(--accent-ink)}
-@media (prefers-color-scheme: dark){.progress .bar{background:rgba(0,0,0,.15)}.progress .bar i{background:#1f4d36}.progress .btn.ghost{background:rgba(0,0,0,.12)}}
+
 .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
 .group{background:var(--surface);border:1px solid var(--rim);border-radius:var(--r);padding:16px 16px 6px;min-width:0;box-shadow:var(--shadow)}
 .group h3{display:flex;justify-content:space-between;align-items:center}
@@ -183,6 +176,10 @@ h3{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ac
 .shop .src{grid-column:3/5;font-size:.76rem;color:var(--muted)}
 .shop .sub{grid-column:3/5;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .shop li.done .nm{text-decoration:line-through;color:var(--muted)}
+.shop .deal{grid-column:3/5;justify-self:start;font-size:.76rem;font-weight:800;color:#8a4b00;background:#fff0d4;border-radius:99px;padding:2px 10px;margin:2px 0}
+.shop .deal small{font-weight:600;opacity:.8}
+.shop li.done .deal{opacity:.5}
+.deal{display:block;color:#8a4b00;font-size:.78rem;font-weight:700;margin-top:2px}
 .shop li.done .em{opacity:.45;filter:grayscale(.6)}
 .extra-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .extra-f input{flex:1 1 200px}
@@ -355,6 +352,36 @@ function seasonOf(r,m){const ok=new Set(),off=new Set();
     const s=SEASON.find(x=>hasKw(n,x[1]));if(!s)return;(s[2].includes(m)?ok:off).add(s[0]);});
   return{ok:Array.from(ok),off:Array.from(off)};}
 function seasonNow(m){return SEASON.filter(s=>s[2].includes(m)).map(s=>s[0]);}
+/* Offerte di Coop ed Esselunga: offerte.json, aggiornato ogni mattina da GitHub (offerte/aggiorna_offerte.py). */
+let OFF=null;const MATCH=new Map();const SHOPL={coop:'Coop',esselunga:'Esselunga'};
+function normTxt(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();}
+const OFF_STOP=new Set(['di','del','della','dei','delle','con','al','alla','allo','ai','in','per','da','fresco','fresca','freschi','fresche','bio','biologico','biologica','biologici','biologiche','grande','piccolo','tipo','extra','misto','mista','tritato','tritata','cotto','cotta','crudo','cruda','baby']);
+function stemW(w){const s=w.replace(/[aeiou]+$/,'');return s.length>=3?s:w;}
+/* Only the head of a product name counts ("Polpettone di salmone ai broccoli" is not broccoli). */
+const BRANDW=new Set(['esselunga','bio','naturama','natura','matura','coop','fior','fiore','origine','linea','top','smart','equilibrio','viviverde','vivi','verde','selex','igp','dop','dolce']);
+function headWords(name){const h=String(name).toLowerCase().split(/\s(?:di|del|della|dello|dei|degli|delle|con|al|alla|alle|allo|ai|agli|e|da|in|per|su|gusto|aroma)\s|\d|\s[-–]\s|,|\(|\/|&/)[0];return normTxt(h).split(' ').filter(w=>w&&!BRANDW.has(w)).slice(0,3);}
+const NONFOOD=/scrub|siero|elvive|\bcorpo\b|capelli|\bviso\b|struccant|deodorant|crema mani|balsamo|maschera|profumator|cofanett|tovagli|piatt[oi]\b|bicchier|detersiv|candel|addobb|decor|alberin|fiocco|cesto|giocattol|shampoo|bagnoschiuma|\bcarta\b|tazz[ae]|\bset\b|magie di carta|luminos|crema viso|dentifric|ammorbident|pannolin|lettiera|croccantini|\bgatto\b|\bcane\b/;
+function ingKey(name){const ws=normTxt(name).split(' ').filter(w=>w.length>=3&&!OFF_STOP.has(w)&&!/^\d/.test(w));return ws.length?stemW(ws[0]):'';}
+async function loadOffers(){
+  const urls=['offerte.json'];const gh=/^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);const repo=location.pathname.split('/').filter(Boolean)[0];
+  if(gh&&repo&&/^[A-Za-z0-9_.-]+$/.test(repo))urls.push(`https://raw.githubusercontent.com/${gh[1]}/${repo}/main/offerte.json`);
+  const got=(await Promise.all(urls.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(x=>x&&isObj(x.shops));
+  if(!got.length)return;got.sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));const d=got[0];
+  const today=iso(new Date());const items=[],shops=[];
+  Object.entries(d.shops).forEach(([k,s])=>{if(!isObj(s))return;let n=0;const links=[];
+    (Array.isArray(s.flyers)?s.flyers:[]).forEach(f=>{if(!isObj(f)||(f.to&&String(f.to)<today))return;const u=safeUrl(f.url);
+      (Array.isArray(f.items)?f.items:[]).forEach(it=>{if(!isObj(it)||!it.name||(it.to&&String(it.to)<today))return;
+        n++;if(NONFOOD.test(String(it.name).toLowerCase()))return;
+        items.push({shop:k,name:String(it.name),price:typeof it.price==='number'?it.price:null,disc:typeof it.disc==='number'?it.disc:null,url:u,words:headWords(it.name)});});
+      if(u&&Array.isArray(f.items)&&f.items.length)links.push({t:String(f.title||'Volantino'),u:u});});
+    shops.push({key:k,label:SHOPL[k]||k,store:String(s.store||''),n:n,links:links,err:!!s.error});});
+  OFF={updated:String(d.updated||''),items:items,shops:shops};MATCH.clear();scheduleRender();}
+function offersFor(name){const k=ingKey(name);if(!OFF||!k)return [];if(MATCH.has(k))return MATCH.get(k);
+  const short=k.length<4;const res=OFF.items.filter(o=>o.words.some(w=>short?stemW(w)===k:(w.startsWith(k)&&w.length<=k.length+2)));
+  MATCH.set(k,res);return res;}
+function bestOffer(name){const l=offersFor(name);if(!l.length)return null;return l.slice().sort((a,b)=>(b.disc||0)-(a.disc||0)||((a.price==null)-(b.price==null))||((a.price||0)-(b.price||0)))[0];}
+function offerText(o){return SHOPL[o.shop]+(o.price!=null?' '+o.price.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'')+(o.disc?' · −'+o.disc+'%':'');}
+function recipeOffers(r){if(!OFF)return [];const out=[];(r&&r.ingredients||[]).forEach(g=>{const n=String(g&&g.name||'');if(!n.trim()||MINOR.test(n.toLowerCase()))return;const o=bestOffer(n);if(o)out.push({ing:n,o:o});});return out;}
 function slotMonth(date){return parse(date).getMonth()+1;}
 function dietTag(r){const f=analyze(r);if(!f)return '';if(!f.meat&&!f.fish)return(!f.dairy&&!f.egg&&!f.honey)?'Vegana':'Vegetariana';if(!f.meat)return 'Pesce';return '';}
 function containsText(r){const f=analyze(r);if(!f||!f.al.size)return '';return 'Contiene: '+ALLERGENS.filter(a=>f.al.has(a[0])).map(a=>a[1].toLowerCase()).join(', ');}
@@ -580,20 +607,28 @@ function groupItems(all){
   return CATS.filter(c=>by[c]).map(c=>({title:c,items:by[c]}));
 }
 const OFFERS=[['Coop Firenze','https://www.coopfirenze.it/negozi-e-promo/offerte-e-volantini','#e30613'],['Esselunga','https://www.esselunga.it/it-it/promozioni/volantini.html','#0a5ba8']];
+function offersBox(items){
+  if(!OFF||!OFF.items.length)return `<div class="offers">${OFFERS.map(o=>`<a href="${o[1]}" target="_blank" rel="noopener noreferrer"><i style="background:${o[2]}"></i>${o[0]} ↗</a>`).join('')}</div><p class="muted small" style="margin:6px 0 0">Le offerte non sono ancora disponibili: si aggiornano da sole ogni mattina.</p>`;
+  const col={coop:'#e30613',esselunga:'#0a5ba8'};const hit=items.filter(e=>bestOffer(e.name)).length;
+  const upd=OFF.updated?new Date(OFF.updated):null;
+  return `<p class="small" style="margin:0 0 8px">${hit?`<b>${hit} ${hit===1?'prodotto della lista è':'prodotti della lista sono'} in offerta</b> questa settimana.`:'Nessun prodotto della lista è in offerta questa settimana.'} I menù proposti preferiscono i piatti con ingredienti in offerta.</p>
+  <div class="offers">${OFF.shops.map(s=>`<a href="${esc((s.links[0]&&s.links[0].u)||OFFERS.find(o=>o[0].startsWith(s.label))[1])}" target="_blank" rel="noopener noreferrer"><i style="background:${col[s.key]||'#888'}"></i>${esc(s.label)}${s.store?' '+esc(s.store.replace(/^Esselunga di /i,'').replace(/-Firenze$/i,'')):''} · ${s.err?'non letto':s.n+' offerte'} ↗</a>`).join('')}</div>
+  ${upd&&!isNaN(upd)?`<p class="muted small" style="margin:6px 0 0">Aggiornate ${upd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}.</p>`:''}`;
+}
 function vShop(){
   const st=listState(),dates=weekDates();
   const items=compute(st.sel).concat(st.extras.map(x=>({key:'x-'+x.id,id:x.id,name:x.name,cat:CATS.includes(x.cat)?x.cat:'Altro',extra:true,hasQty:false,unit:'',from:new Set(['aggiunto a mano'])})));
   const total=items.length,done=items.filter(e=>st.checked[e.key]).length;
   let h=weekNav();
   h+=`<div class="shop-ctl"><div><h3>Giorni da coprire</h3><div class="daypick">${dates.map(d=>{const D=parse(d),off=day(d).skip;return `<label class="dchip${off?' off':''}"><input type="checkbox" data-chg="shopDay" value="${d}" ${st.sel.includes(d)?'checked':''} ${off?'disabled':''}><span>${DOW[dow(d)]} ${D.getDate()}</span></label>`;}).join('')}</div></div>`;
-  h+=`<div><h3>Offerte della settimana a Firenze</h3><div class="offers">${OFFERS.map(o=>`<a href="${o[1]}" target="_blank" rel="noopener noreferrer"><i style="background:${o[2]}"></i>${o[0]} ↗</a>`).join('')}</div><p class="muted small" style="margin:6px 0 0">Aprono i volantini ufficiali. Se vedi un'offerta che ti interessa, scrivila in “Richieste” quando chiedi un menù.</p></div></div>`;
+  h+=`<div><h3>Offerte della settimana</h3>${offersBox(items)}</div></div>`;
   if(!total){
     h+=`<div class="empty">${st.sel.length?'Nei giorni scelti non ci sono ricette con ingredienti.':'Scegli almeno un giorno qui sopra.'} Pianifica i pasti nella <button class="link" data-act="tab" data-k="settimana">Settimana</button> oppure aggiungi qui sotto quello che ti serve.</div>`;
   }else{
     h+=`<div class="progress"><span class="ptext">${done} di ${total} nel carrello</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="Avanzamento spesa"><i style="width:${total?Math.round(done/total*100):0}%"></i></div><div class="pbtns"><button class="btn ghost sm" data-act="hideChecked" aria-pressed="${S.hideChecked}">${S.hideChecked?'Mostra presi':'Nascondi presi'}</button><button class="btn ghost sm" data-act="copyList">Copia lista</button>${done?'<button class="btn ghost sm" data-act="clearChecks">Azzera spunte</button>':''}</div></div>`;
     const groups=groupItems(items);
     h+='<div class="groups">'+groups.map(g=>{const vis=g.items.filter(e=>!(S.hideChecked&&st.checked[e.key]));const left=g.items.filter(e=>!st.checked[e.key]).length;if(!vis.length)return '';
-      return `<section class="group${g.elsewhere?' elsewhere':''}"><h3><span>${esc(g.title)}</span><span class="n">${left?left+' da prendere':'fatto'}</span></h3><ul class="shop">${vis.map(e=>{const ck=!!st.checked[e.key];return `<li class="${ck?'done':''}"><label><input type="checkbox" data-chg="tick" data-key="${esc(e.key)}" ${ck?'checked':''}><span class="em" aria-hidden="true">${itemEmo(e.name,e.cat)}</span><span class="nm">${esc(e.name)}</span><span class="qt">${esc(fmtQty(e))}</span>${e.sub?`<span class="sub">${esc(e.sub)}</span>`:''}<span class="src">${esc(Array.from(e.from).join(', '))}</span></label>${e.extra?`<button class="x" data-act="rmExtra" data-id="${esc(e.id)}" aria-label="Elimina ${esc(e.name)}">×</button>`:''}</li>`;}).join('')}</ul></section>`;}).join('')+'</div>';
+      return `<section class="group${g.elsewhere?' elsewhere':''}"><h3><span>${esc(g.title)}</span><span class="n">${left?left+' da prendere':'fatto'}</span></h3><ul class="shop">${vis.map(e=>{const ck=!!st.checked[e.key];return `<li class="${ck?'done':''}"><label><input type="checkbox" data-chg="tick" data-key="${esc(e.key)}" ${ck?'checked':''}><span class="em" aria-hidden="true">${itemEmo(e.name,e.cat)}</span><span class="nm">${esc(e.name)}</span><span class="qt">${esc(fmtQty(e))}</span>${(()=>{const o=bestOffer(e.name);return o?`<span class="deal">🏷️ ${esc(offerText(o))}<small> · ${esc(o.name.length>48?o.name.slice(0,46)+'…':o.name)}</small></span>`:'';})()}${e.sub?`<span class="sub">${esc(e.sub)}</span>`:''}<span class="src">${esc(Array.from(e.from).join(', '))}</span></label>${e.extra?`<button class="x" data-act="rmExtra" data-id="${esc(e.id)}" aria-label="Elimina ${esc(e.name)}">×</button>`:''}</li>`;}).join('')}</ul></section>`;}).join('')+'</div>';
   }
   h+=`<form class="extra-f" data-form="extra"><input id="ex-name" type="text" placeholder="Aggiungi altro (es. detersivo, caffè)" autocomplete="off" aria-label="Articolo da aggiungere"><select id="ex-cat" aria-label="Reparto">${CATS.map(c=>`<option${c==='Altro'?' selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn" type="submit">Aggiungi</button></form>`;
   return h;
@@ -710,7 +745,7 @@ function openPropose(){
   P={dates:fut.length?fut:open,meals:enabledMeals().map(m=>m.k),onlyEmpty:true,useArchive:true,source:aiOk()?'ai':'own',note:'',phase:'setup',rows:[],msg:''};
   rctx=null;$modal.hidden=false;drawPropose();
 }
-function readSetup(){const m=$modal;P.dates=Array.from(m.querySelectorAll('input[name=pp-day]:checked')).map(i=>i.value).sort();P.meals=Array.from(m.querySelectorAll('input[name=pp-meal]:checked')).map(i=>i.value);P.onlyEmpty=m.querySelector('#pp-empty').checked;const ar=m.querySelector('#pp-arch');P.useArchive=ar?ar.checked:false;const src=m.querySelector('input[name=pp-src]:checked');P.source=src?src.value:'own';P.note=m.querySelector('#pp-note').value.trim();}
+function readSetup(){const m=$modal;P.dates=Array.from(m.querySelectorAll('input[name=pp-day]:checked')).map(i=>i.value).sort();P.meals=Array.from(m.querySelectorAll('input[name=pp-meal]:checked')).map(i=>i.value);P.onlyEmpty=m.querySelector('#pp-empty').checked;P.useArchive=true;P.source='own';P.note=m.querySelector('#pp-note').value.trim();}
 function propSlots(){const out=[];P.dates.forEach(d=>{if(day(d).skip)return;MEALS.forEach(m=>{if(!P.meals.includes(m.k)||!enabledMeals().some(x=>x.k===m.k))return;const ml=meal(d,m.k);if(P.onlyEmpty&&ml.items.length)return;if(!ml.eaters.length)return;out.push({date:d,mk:m.k,eaters:ml.eaters.slice()});});});return out;}
 function drawPropose(){
   if(!P)return;const ppl=settings().people,pr=profiles();let h='';
@@ -722,8 +757,6 @@ function drawPropose(){
     <div><h3>Pasti</h3><div class="chips">${enabledMeals().map(m=>`<label class="chip"><input type="checkbox" name="pp-meal" value="${m.k}" ${P.meals.includes(m.k)?'checked':''}><span>${m.l}</span></label>`).join('')}</div></div>
     ${(()=>{const m=slotMonth(P.dates[0]||weekDates()[0]);return `<div class="seasbox"><h3>Di stagione a ${MESI[m-1]}</h3><p class="small" style="margin:0">${esc(seasonNow(m).join(', '))}. Le proposte preferiscono piatti con questi ingredienti ed evitano quelli fuori stagione.</p></div>`;})()}
     <label class="ckline"><input type="checkbox" id="pp-empty" ${P.onlyEmpty?'checked':''}>Solo i pasti ancora da decidere</label>
-    ${Object.keys(S.archive).length?`<label class="ckline"><input type="checkbox" id="pp-arch" ${P.useArchive?'checked':''}>Pesca anche dall'archivio di ricette vegetali</label>`:''}
-    <div class="radiocards" role="radiogroup" aria-label="Da dove prendere le idee">${SAMPLE&&!SAMPLE_OFF?`<label><input type="radio" name="pp-src" value="ai" ${P.source==='ai'?'checked':''}><span>Nuove idee e nostre ricette<small>Claude propone piatti nuovi e riusa le vostre ricette. Ogni proposta viene poi controllata contro diete e allergie.</small></span></label>`:''}<label><input type="radio" name="pp-src" value="own" ${P.source==='own'||!aiOk()?'checked':''}><span>Solo dalle nostre ricette<small>Immediato, sceglie tra le ricette salvate variando i piatti.</small></span></label></div>
     <label>Richieste per questi giorni<textarea id="pp-note" rows="2" placeholder="es. più pesce, giovedì cena leggera, usare le zucchine in frigo">${esc(P.note)}</textarea></label>
     ${P.msg?`<p class="notice" style="margin:0">${esc(P.msg)}</p>`:''}
     <div class="sheet-f"><span class="sp"></span><button class="btn ghost" data-mact="close">Annulla</button><button class="btn" data-mact="pGo">Proponi</button></div>`;
@@ -734,7 +767,7 @@ function drawPropose(){
     h=head('Ecco la proposta')+(P.msg?`<p class="notice" style="margin:0">${esc(P.msg)}</p>`:'')+`<div class="plist">${P.rows.map((row,k)=>{
       if(!row.r)return `<div class="prow none"><div class="pl"><span class="mlabel m-${row.slot.mk}">${esc(slotLabel(row.slot))}</span><strong>Nessuna ricetta adatta</strong>${row.note?`<small class="warn">${esc(row.note)}</small>`:''}</div><div class="pa"><button class="btn ghost sm" data-mact="pSwap" data-k="${k}">Cerca</button></div></div>`;
       const dt=dietTag(row.r),se=seasonOf(row.r,slotMonth(row.slot.date));
-      return `<div class="prow"><div class="pl"><span class="mlabel m-${row.slot.mk}">${esc(slotLabel(row.slot))}${row.slot.eaters.length<2?' · solo '+esc(ppl[row.slot.eaters[0]]):''}</span><strong>${esc(row.r.name)}</strong><small>${row.isNew?'<span class="badge new">Nuova</span>':(String(row.id||'').startsWith('a:')?'<span class="badge">Archivio · '+esc(row.r.source||'')+'</span>':'<span class="badge">Vostra</span>')}${dt?esc(dt)+' · ':''}${row.r.time?Number(row.r.time)+' min · ':''}${esc((row.r.ingredients||[]).map(g=>g.name).slice(0,5).join(', '))}</small>${se.ok.length?`<small class="seas">Di stagione: ${esc(se.ok.join(', '))}</small>`:''}${se.off.length?`<small class="warn">Fuori stagione: ${esc(se.off.join(', '))}</small>`:''}${row.note?`<small class="warn">${esc(row.note)}</small>`:''}</div><div class="pa"><button class="btn ghost sm" data-mact="pSwap" data-k="${k}" ${row.busy?'disabled':''}>${row.busy?'…':'Cambia'}</button><button class="x" data-mact="pDrop" data-k="${k}" aria-label="Togli ${esc(row.r.name)}">×</button></div></div>`;}).join('')}</div>
+      return `<div class="prow"><div class="pl"><span class="mlabel m-${row.slot.mk}">${esc(slotLabel(row.slot))}${row.slot.eaters.length<2?' · solo '+esc(ppl[row.slot.eaters[0]]):''}</span><strong>${esc(row.r.name)}</strong><small>${dt?esc(dt)+' · ':''}${row.r.time?Number(row.r.time)+' min · ':''}${esc((row.r.ingredients||[]).map(g=>g.name).slice(0,5).join(', '))}</small>${se.ok.length?`<small class="seas">Di stagione: ${esc(se.ok.join(', '))}</small>`:''}${se.off.length?`<small class="warn">Fuori stagione: ${esc(se.off.join(', '))}</small>`:''}${(()=>{const ro=recipeOffers(row.r);return ro.length?`<small class="deal">🏷️ In offerta: ${esc(ro.slice(0,3).map(x=>x.ing.toLowerCase()+' ('+SHOPL[x.o.shop]+')').join(', '))}</small>`:'';})()}${row.note?`<small class="warn">${esc(row.note)}</small>`:''}</div><div class="pa"><button class="btn ghost sm" data-mact="pSwap" data-k="${k}" ${row.busy?'disabled':''}>${row.busy?'…':'Cambia'}</button><button class="x" data-mact="pDrop" data-k="${k}" aria-label="Togli ${esc(row.r.name)}">×</button></div></div>`;}).join('')}</div>
     <div class="sheet-f"><button class="btn ghost" data-mact="pBack">Modifica richiesta</button><span class="sp"></span><button class="btn" data-mact="pAccept" ${n?'':'disabled'}>${P.onlyEmpty?'Aggiungi':'Metti'} ${n} ${n===1?'pasto':'pasti'} nel piano</button></div>`;
   }
   $modal.innerHTML=`<div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="pp-t">${h}</div>`;
@@ -756,6 +789,7 @@ function candidates(slot,used){
     if(pf.goal==='economico'&&!f.meat&&!f.fish)sc+=1.5;
     if(flexi&&f.meat&&meatCount>=2)sc-=60;
     const se=seasonOf(r,slotMonth(slot.date));sc+=Math.min(se.ok.length,3)*1.5-se.off.length*4;
+    sc+=Math.min(recipeOffers(r).length,3)*1.2;
     return{id:id,r:r,sc:sc};}).sort((a,b)=>b.sc-a.sc);
 }
 function pool(){const out=Object.entries(S.recipes);if(P&&P.useArchive)Object.entries(S.archive).forEach(([aid,a])=>{if(a.kind!=='idea'&&Array.isArray(a.ingredients)&&a.ingredients.length&&!importedId(a))out.push(['a:'+aid,a]);});return out;}
@@ -949,6 +983,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$modal.hidden)clos
 
 render();
 initDb();
+loadOffers();
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 /* Offline support: network first, cached copy when there is no connection (e.g. in the supermarket).
    Firestore traffic is never cached here: Firebase keeps its own offline copy of the data. */
-const CACHE = 'mdc-v3';
+const CACHE = 'mdc-v4';
 const SHELL = ['./', 'index.html', 'seed.js', 'firebase-config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
