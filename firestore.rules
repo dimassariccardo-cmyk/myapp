@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Ogni casa vive sotto case/<codice>/... ; il codice lungo e casuale fa da chiave condivisa.
+    // Si può leggere/scrivere solo conoscendo il codice esatto: non è possibile elencare le case.
+    match /case/{casa}/{collezione}/{doc} {
+      allow read, write: if request.auth != null && casa.size() >= 16;
+    }
+  }
+}
